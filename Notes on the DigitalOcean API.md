@@ -98,79 +98,22 @@
   (action ID), and `"rel"` (description of the action) fields.
 - `next_backup_window` objects apparently consist of just `"start"` and `"end"`
   fields containing timestamps.
+- The feature for creating multiple droplets at once won't let you create more
+  than ten droplets at a time.
 
 ## Observed error responses
 
-- If you attempt to create an SSH key that is already registered, you get a 422
-  response (Unprocessable Entity) with the body:
+The body of an error response is a JSON object with two fields: `"id"`,
+containing a string naming the associated HTTP status code, and `"message"`,
+containing a human-readable message.
 
-        {
-            "id": "unprocessable_entity",
-            "message": "SSH Key is already in use on your account"
-        }
-
-- If you attempt to fetch a droplet that does not exist (or a droplet that
-  *does* exist but belongs to another account), you get a 404 response with the
-  body:
-
-        {
-            "id": "not_found",
-            "message": "The resource you were accessing could not be found."
-        }
-
-- Attempting to create a droplet with an invalid name produces a 422 response
-  with the body:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "Name Only valid hostname characters are allowed. (a-z, A-Z, 0-9, . and -)"
-        }
-
-- Attempting to create an SSH key with an invalid pubkey produces a 422
-  response with the body:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "Key invalid type, we support 'ssh-rsa', 'ssh-dss', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', or 'ecdsa-sha2-nistp521'"
-        }
-
-- Attempting to register an SSH key that has already been registered produces a
-  422 with:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "SSH Key is already in use on your account"
-        }
-
-- Attempting to assign a floating IP to a droplet in another region produces a
-  422 with:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "IPs can only be assigned to Droplets in the same region."
-        }
-
-- Attempting to allocate a new floating IP when you've already reached the
-  maximum amount (3 for normal accounts) produces a 422 with:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "Reserving this IP will exceed your Floating IP limit"
-        }
-
-- Attempting to create a CNAME record with an invalid value produces a 422
-  with:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "Data needs to end with a dot (.)"
-        }
-
-- The feature for creating multiple droplets at once won't let you create more
-  than ten droplets at a time.  If you try to exceed this amount, you get a 422
-  with:
-
-        {
-            "id": "unprocessable_entity",
-            "message": "You cannot create more than 10 droplets at a time"
-        }
+Cause | HTTP Status | `id` | `message`
+----- | ----------- | ---- | ---------
+Registering an SSH public key that is already registered to your account | 422 | `"unprocessable_entity"` | `"SSH Key is already in use on your account"`
+Fetching a droplet that does not exist or that belongs to another account | 404 | `"not_found"` | `"The resource you were accessing could not be found."`
+Creating a droplet with an invalid name | 422 | `"unprocessable_entity"` | `"Name Only valid hostname characters are allowed. (a-z, A-Z, 0-9, . and -)"`
+Registering an invalid SSH public key | 422 | `"unprocessable_entity"` | `"Key invalid type, we support 'ssh-rsa', 'ssh-dss', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', or 'ecdsa-sha2-nistp521'"`
+Assigning a floating IP to a droplet in another region | 422 | `"unprocessable_entity"` | `"IPs can only be assigned to Droplets in the same region."`
+Allocating a new floating IP when you've already reached the maximum amount (3 for normal accounts) | 422 | `"unprocessable_entity"` | `"Reserving this IP will exceed your Floating IP limit"`
+Creating a CNAME record with an invalid value | 422 | `"unprocessable_entity"` | `"Data needs to end with a dot (.)"`
+Creating more than ten droplets in a single request | 422 | `"unprocessable_entity"` | `"You cannot create more than 10 droplets at a time"`

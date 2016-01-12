@@ -26,7 +26,7 @@
 # Design Decisions Made for the Library
 
 - The following should be regarded as private:
-    - constructors for everything other than `doapi`
+    - constructors for all of the resource classes
     - `Resource`
     - `Resource._meta_attrs`
     - `Resource._url`
@@ -34,11 +34,11 @@
     - `ResourceWithDroplet`
     - `ResourceWithID`
     - `Actionable`
-    - the `droplet`, `action`, `ssh_key`, `image`, `region`, `size`, `domain`,
-      and `floating_ip` methods of `doapi`
+    - the `_droplet`, `_action`, `_ssh_key`, `_image`, `_region`, `_size`,
+      `_domain`, and `_floating_ip` methods of `doapi`
     - `doapi._wait()`
-    - `Domain.record()`
-    - `SSHKey.id_or_fingerprint`?
+    - `Domain._record()`
+    - `SSHKey.id_or_fingerprint`
 - Classes are given `__str__` methods if & only if the resulting strings are
   usable in API requests (except `NetworkInterface`, which gets a `__str__`
   method that returns the IP address because that's probably all you want from
@@ -46,8 +46,6 @@
 - The result of mixing different `doapi` objects and their resources is
   undefined.
 - Documentation:
-    - Only document exceptions that are expected to be raised under
-      non-pathological circumstances.
     - Documentation for the non-private methods & attributes will assume that
       all objects were created using public interfaces and will not list all
       the ways that things could go wrong with "raw" objects.

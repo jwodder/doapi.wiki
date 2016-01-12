@@ -37,7 +37,9 @@
     - `set-kernel` = `change-kernel`
     - `rekernel` = `change-kernel` ?
     - `chkernel` = `change-kernel` ?
-    - [SOMETHING shorter than "enable-private-networking"]
+    - `show-backups` = `backups` (for symmetry with `show-snapshots`)
+    - `show-kernels` = `kernels` ?
+    - [SOMETHING shorter than "enable-private-networking"; `private-on`?]
     - [others?]
 
 - `doapi-<ssh-key/image>`: Allow `rename` as a synonym of `update`?
@@ -170,7 +172,6 @@
         - Only show `droplet` as an int?
 - Give `fetch_<specific object>` methods an argument to make them return `None`
   when the object doesn't exist/returns a 404 instead of erroring?
-- Store timestamps as `datetime` objects?
 - Add a public function/static method for getting the user's API token using
   the same rules as the command-line programs?
 - Give `Droplet` methods for simply ensuring that the droplet is on/off? (i.e.,
@@ -179,3 +180,6 @@
   a regular droplet action so that the user can execute the latter action
   properly without too much code
     - Doing this on multiple droplets in parallel _must_ be supported
+- Give `Networks` an `__iter__` method?
+- Give `FloatingIP` methods for converting to an int and/or whatever the
+  sockets libraries use for IP addresses?

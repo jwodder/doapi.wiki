@@ -100,6 +100,15 @@
   fields containing timestamps.
 - The feature for creating multiple droplets at once won't let you create more
   than ten droplets at a time.
+- Records of old actions are retained even when the resources they operated on
+  are deleted.
+- Creating an SSH key with an empty `"name"` field will result in the new key
+  resource using the key's comment field as its name.  If the comment field is
+  empty or absent, an abbreviated form of the actual body of the public key
+  will be used for the name instead.
+- If you attempt to create a domain record with a non-integral value for port,
+  priority, and/or weight that nevertheless falls within the allowed integer
+  range, the value will be rounded down to the nearest integer.
 
 ## Observed error responses
 
@@ -117,3 +126,18 @@ Assigning a floating IP to a droplet in another region | 422 | `"unprocessable_e
 Allocating a new floating IP when you've already reached the maximum amount (3 for normal accounts) | 422 | `"unprocessable_entity"` | `"Reserving this IP will exceed your Floating IP limit"`
 Creating a CNAME record with an invalid value | 422 | `"unprocessable_entity"` | `"Data needs to end with a dot (.)"`
 Creating more than ten droplets in a single request | 422 | `"unprocessable_entity"` | `"You cannot create more than 10 droplets at a time"`
+Performing an action on an active droplet that requires the droplet to be off | 422 | `"unprocessable_entity"` | `"Droplet is currently on. Please power it off to run this event."`
+Upgrading a droplet (as of 2016-01-02) | 410 | `"deprecated"` | `"The specified action type is no longer available."`
+Requesting an invalid URL | 404 | `"not_found"` | `"The resource you were accessing could not be found."`
+POSTing invalid JSON | 400 | `"bad_request"` | `"Your request body was malformed."`
+Creating a SRV record with an invalid name | 422 | `"unprocessable_entity"` | `"record name is invalid: must be in the format of _service._protocol.domain.com"`
+Creating a domain record with an invalid priority | 422 | `"unprocessable_entity"` | `"Priority Priority must be an integer between 0 and 65535"`
+Creating a domain record with an invalid port | 422 | `"unprocessable_entity"` | `"Port Port must be an integer between 1 and 65535"`
+Creating a domain record with an invalid weight | 422 | `"unprocessable_entity"` | `"Weight Weight must be an integer between 0 and 65535"`
+
+<!--
+Other errors to get the messages for:
+ * Creating a droplet or floating IP when you've reached your limit
+ * Creating a droplet (or doing anything?) when you haven't paid your bills (I saw that once)
+ * Restoring a droplet to an image that isn't one of its backups
+-->

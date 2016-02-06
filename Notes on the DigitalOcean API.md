@@ -64,6 +64,7 @@
     - `snapshot`
     - `rebuild`
     - `power_on`
+    - `resize` (according to documentation)
     - ???
 
     These actions all seem to turn the droplet on after completing; look into.
@@ -109,6 +110,9 @@
 - If you attempt to create a domain record with a non-integral value for port,
   priority, and/or weight that nevertheless falls within the allowed integer
   range, the value will be rounded down to the nearest integer.
+- If one attempts to register an SSH key that actually consists of multiple
+  (newline-separated) public keys, it appears that DigitalOcean will treat all
+  of the keys after the first as part of the first key's comment.
 
 ## Observed error responses
 
@@ -134,10 +138,12 @@ Creating a SRV record with an invalid name | 422 | `"unprocessable_entity"` | `"
 Creating a domain record with an invalid priority | 422 | `"unprocessable_entity"` | `"Priority Priority must be an integer between 0 and 65535"`
 Creating a domain record with an invalid port | 422 | `"unprocessable_entity"` | `"Port Port must be an integer between 1 and 65535"`
 Creating a domain record with an invalid weight | 422 | `"unprocessable_entity"` | `"Weight Weight must be an integer between 0 and 65535"`
+Deleting a DO-supplied public image | 403 | `"forbidden"` | `"You do not have permissions to perform this action."`
+Performing an API request when your rate limit is exhausted | 429 | `"too_many_requests"` | `"API Rate limit exceeded."` <!-- taken from documentation -->
 
 <!--
 Other errors to get the messages for:
- * Creating a droplet or floating IP when you've reached your limit
+ * Creating a droplet when you've reached your limit (message: "You have reached your droplet limit.")
  * Creating a droplet (or doing anything?) when you haven't paid your bills (I saw that once)
  * Restoring a droplet to an image that isn't one of its backups
 -->

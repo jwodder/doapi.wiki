@@ -2,6 +2,12 @@
 
 - Make the code work in both Python 2 and Python 3
 - Add the ability to wait for a droplet to become unlocked (or locked?)
+- Support `HEAD` requests?
+- I think Python 2.6 (and 3.0 <= Python < 3.2?) can be supported by adding:
+
+        extras_require={':python_version=="2.6"': ['argparse']}
+
+    to `setup.py`; look into this.
 
 ## Command-Line Interface
 
@@ -39,6 +45,7 @@
     - `chkernel` = `change-kernel` ?
     - `show-backups` = `backups` (for symmetry with `show-snapshots`)
     - `show-kernels` = `kernels` ?
+    - `6on` = `enable-ipv6`?
     - [SOMETHING shorter than "enable-private-networking"; `private-on`?]
     - [others?]
 
@@ -55,6 +62,8 @@
       case?)
         - Do the same thing for key names?
     - Add an option for passing the entire key as a string
+    - Add a way to fetch keys with the same fingerprint as a key in a given
+      file
 
 - All operations should be doable in batches via an option (mutually exclusive
   with positional arguments) for reading a JSON list of objects (specifying
@@ -93,6 +102,8 @@
               non-unique names
     - default parameters to pass when creating a droplet
     - whether to allow misleading-looking names for objects
+
+    Should the config files be in JSON or INI format?
 
 - For `doapi-<droplet/image>`, allow the user to specify individual actions of
   an object by writing `object@num`, where `num` is `0` (`1`?) for the most
@@ -141,11 +152,22 @@
 - Add an option (`--quiet`?) to disable warnings about creating objects with
   names that are already taken
 
+- Add a way to pass a file to `doapi-droplet new --user-data`
+
+- Make `doapi-droplet new --ssh-key` accept files containing more than one key
+    - Do the same for `doapi-ssh-key new`?
+
+- Give `doapi-ssh-key` a way to create an SSH key without specifying a name?
+
 ### Internals
 
 - When not all objects of a type have been cached, labels that are valid IDs
   (or fingerprints or potential slugs) should not cause everything to be
   fetched (but the result should still be cached)
+
+- Store lists of images, regions, sizes, & accounts (and other objects?) in a
+  local cache that is automatically updated whenever it gets too old (24
+  hours?)
 
 ## Library
 
@@ -173,7 +195,7 @@
 - Give `fetch_<specific object>` methods an argument to make them return `None`
   when the object doesn't exist/returns a 404 instead of erroring?
 - Add a public function/static method for getting the user's API token using
-  the same rules as the command-line programs?
+  the same rules as the command-line programs
 - Give `Droplet` methods for simply ensuring that the droplet is on/off? (i.e.,
   that don't error if it's already on/off)
 - Give `Droplet` one or more methods that combine a "power off/on" action with
@@ -183,3 +205,9 @@
 - Give `Networks` an `__iter__` method?
 - Give `FloatingIP` methods for converting to an int and/or whatever the
   sockets libraries use for IP addresses?
+- Give the user a way to pass arbitrary extra arguments to `requests`
+- Once I'm sure `doapi-action`'s `all_in_progress` works correctly, make it a
+  method of `doapi`
+- Add a public utility function for computing SSH public key fingerprints?
+- Raise an exception if an Action errors out while waiting for it to complete?
+- Give `doapi` a `fetch_in_progress_actions` method?

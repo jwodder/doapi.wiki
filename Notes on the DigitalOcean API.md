@@ -113,6 +113,7 @@
 - If one attempts to register an SSH key that actually consists of multiple
   (newline-separated) public keys, it appears that DigitalOcean will treat all
   of the keys after the first as part of the first key's comment.
+- There can be public images without slugs.
 
 ## Observed error responses
 
@@ -128,7 +129,10 @@ Creating a droplet with an invalid name | 422 | `"unprocessable_entity"` | `"Nam
 Registering an invalid SSH public key | 422 | `"unprocessable_entity"` | `"Key invalid type, we support 'ssh-rsa', 'ssh-dss', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', or 'ecdsa-sha2-nistp521'"`
 Assigning a floating IP to a droplet in another region | 422 | `"unprocessable_entity"` | `"IPs can only be assigned to Droplets in the same region."`
 Allocating a new floating IP when you've already reached the maximum amount (3 for normal accounts) | 422 | `"unprocessable_entity"` | `"Reserving this IP will exceed your Floating IP limit"`
-Creating a CNAME record with an invalid value | 422 | `"unprocessable_entity"` | `"Data needs to end with a dot (.)"`
+Creating a DNS record with an invalid value | 422 | `"unprocessable_entity"` | `"Data needs to end with a dot (.)"`
+Creating a DNS record with an invalid record type | 422 | `"unprocessable_entity"` | `"Record type is not included in the list"`
+Creating a non-CNAME DNS record with a name already used for a CNAME record | 422 | `"unprocessable_entity"` | `"records cannot share a name with a CNAME record"`
+Creating a CNAME record with a name already used for another record | 422 | `"unprocessable_entity"` | `"CNAME records cannot share a name with other records"`
 Creating more than ten droplets in a single request | 422 | `"unprocessable_entity"` | `"You cannot create more than 10 droplets at a time"`
 Performing an action on an active droplet that requires the droplet to be off | 422 | `"unprocessable_entity"` | `"Droplet is currently on. Please power it off to run this event."`
 Upgrading a droplet (as of 2016-01-02) | 410 | `"deprecated"` | `"The specified action type is no longer available."`
@@ -146,4 +150,7 @@ Other errors to get the messages for:
  * Creating a droplet when you've reached your limit (message: "You have reached your droplet limit.")
  * Creating a droplet (or doing anything?) when you haven't paid your bills (I saw that once)
  * Restoring a droplet to an image that isn't one of its backups
+ * Unassigning an already-unassigned floating IP
 -->
+
+<!-- vim:set nowrap: -->

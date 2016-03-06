@@ -7,7 +7,9 @@
 
         extras_require={':python_version=="2.6"': ['argparse']}
 
-    to `setup.py`; look into this.
+    to `setup.py`; look into this.  (Note that support for pre-2.6 Python is
+    not a good idea, as it lacks the `except FooError as e` syntax and the
+    `str.format` method, among other things.)
 
 ## Command-Line Interface
 
@@ -64,6 +66,7 @@
     - Add an option for passing the entire key as a string
     - Add a way to fetch keys with the same fingerprint as a key in a given
       file
+    - Add a way to create an SSH key without specifying a name?
 
 - All operations should be doable in batches via an option (mutually exclusive
   with positional arguments) for reading a JSON list of objects (specifying
@@ -133,6 +136,8 @@
   on each object's "destroy" action
 
 - Add a single-character abbreviation for `--api-token-file`
+- Eliminate `--api-token-file` by changing `--api-token`'s argument to
+  `token|@file`?
 
 - `doapi-droplet`: Give `shutdown`, `power-off`, and `power-on` options to make
   them skip over any droplets that are already off/on (or should that be the
@@ -157,7 +162,7 @@
 - Make `doapi-droplet new --ssh-key` accept files containing more than one key
     - Do the same for `doapi-ssh-key new`?
 
-- Give `doapi-ssh-key` a way to create an SSH key without specifying a name?
+- Support referring to kernels by version strings?
 
 ### Internals
 
@@ -177,14 +182,12 @@
 - Make `DomainRecord` more robust with regards to potentially lacking a
   `doapi_manager` and/or `domain` object or having a string for a `domain`
   object (cf. `ResourceWithDroplet`)
-- Give `doapi` `account`, `kernel`, etc. methods?
 - Give `doapi` a `wait_objects` method that fetches each input object's last
   action, waits for it to complete, and returns the object fetched anew?
     - Add special handling for Actions that just waits on & returns them
       normally?
-- Add a function (or method?) for recursively converting a Resource to a `dict`
-    - name: `.primitive()`? `to_json`?
-    - The resulting dicts should lack any meta attributes.
+- Give `Resource` a `for_json()` method for recursively converting an object to
+  a (meta-less) `dict` as would be sent over the API
 - Fix `Resource.__repr__`'s handling of meta attributes
     - Show `doapi_manager` and DomainRecord's `domain`
         - Should `doapi_manager` be omitted from nested objects?
@@ -192,8 +195,10 @@
       or Network's `ip_version`
     - Do not show `droplet` when recursing inside a droplet
         - Only show `droplet` as an int?
+    - Show `fields` as a dict with all nested objects converted to dicts?
 - Give `fetch_<specific object>` methods an argument to make them return `None`
   when the object doesn't exist/returns a 404 instead of erroring?
+    - Could this be done with a decorator?
 - Add a public function/static method for getting the user's API token using
   the same rules as the command-line programs
 - Give `Droplet` methods for simply ensuring that the droplet is on/off? (i.e.,
@@ -209,5 +214,12 @@
 - Once I'm sure `doapi-action`'s `all_in_progress` works correctly, make it a
   method of `doapi`
 - Add a public utility function for computing SSH public key fingerprints?
+    - Support public keys with "options" fields?
 - Raise an exception if an Action errors out while waiting for it to complete?
 - Give `doapi` a `fetch_in_progress_actions` method?
+- Add logging?
+- Add methods for getting the number of droplets/images/etc. by making one
+  request and checking the "meta" field rather than fetching & counting
+  everything
+    - Give the `show` commands a `--qty` option for outputting just this number
+- Make `doapi` into a context manager that calls `close()` on exit?

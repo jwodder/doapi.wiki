@@ -30,7 +30,8 @@
     - `Resource`
     - `Resource._meta_attrs`
     - `Resource._url`
-    - `Resource.data`?
+    - `Resource._class`
+    - `Resource.fields`?
     - `ResourceWithDroplet`
     - `ResourceWithID`
     - `Actionable`

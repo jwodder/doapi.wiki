@@ -1,4 +1,5 @@
-# Known errors in the API documentation
+Known Errors in the API Documentation
+=====================================
 
 - The docs state that paginated results are 25 per page by default; it is
   actually 20 per page.
@@ -19,7 +20,8 @@
 - The `region` field of action objects is stated to be a nullable string, but
   it is actually an object.
 
-# Unanswered questions about the API
+Unanswered Questions About the API
+==================================
 
 - Can a droplet or image have more than one in-progress action on it at a time?
     - The docs say "If a Droplet action is uncompleted it **may** block the
@@ -50,7 +52,8 @@
   when you previously owned the same IP, even if the address has been destroyed
   & recreated in the interim.  Look into this.  (Or maybe they fixed it?)
 
-# Other notes
+Other Notes
+===========
 
 - When results are paginated, any URL query string parameters that were set in
   the initial request (except "page", of course) will be present in all of the
@@ -115,7 +118,8 @@
   of the keys after the first as part of the first key's comment.
 - There can be public images without slugs.
 
-## Observed error responses
+Observed Error Responses
+------------------------
 
 The body of an error response is a JSON object with two fields: `"id"`,
 containing a string naming the associated HTTP status code, and `"message"`,

@@ -1,4 +1,5 @@
-# Design Decisions Made for the CLI
+Design Decisions Made for the CLI
+=================================
 
 - There are no options for controlling pagination.  The only instance where
   pagination should have an effect on the outcome is for raw requests, and for
@@ -23,7 +24,8 @@
   snapshotting) and thus only allow you to specify one object on the command
   line should not be given `--multiple` options.
 
-# Design Decisions Made for the Library
+Design Decisions Made for the Library
+=====================================
 
 - The following should be regarded as private:
     - constructors for all of the resource classes

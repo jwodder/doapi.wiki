@@ -11,8 +11,6 @@ Known Errors in the API Documentation
 - The "neighbor" requests are underdocumented.
 - The examples for "List all Droplet Neighbors" show the API returning an array
   of objects instead of just an object.
-- The path for getting a droplet's neighbors is actually
-  `/v2/droplets/$DROPLET_ID/neighbors`.
 - The documentation claims that the API accepts HEAD requests, but actually
   making such requests seems to always result in a 404.
 - The "locked" field of floating IP objects is not documented (though it does
@@ -51,6 +49,8 @@ Unanswered Questions About the API
 - It appears that listing a floating IP's actions can also return actions from
   when you previously owned the same IP, even if the address has been destroyed
   & recreated in the interim.  Look into this.  (Or maybe they fixed it?)
+- Can a droplet, image, or SSH key have an integer string as its name?
+- Can an SSH key have a fingerprint as its name?
 
 Other Notes
 ===========
@@ -95,8 +95,8 @@ Other Notes
   to fail.
 - Destroying a droplet with an assigned floating IP causes the IP to become
   unassigned but still remain.
-- Droplets have an undocumented `"tags"` field corresponding to an array of ...
-  something.  When was that added?
+- Droplets have an undocumented `"attached_drives"` field corresponding to an
+  array of ... something.  When was that added?
 - Responses to actions now include an undocumented `.links.actions` field
   containing an array of objects with `"href"` (action endpoint), `"id"`
   (action ID), and `"rel"` (description of the action) fields.
@@ -117,6 +117,8 @@ Other Notes
   (newline-separated) public keys, it appears that DigitalOcean will treat all
   of the keys after the first as part of the first key's comment.
 - There can be public images without slugs.
+- Reboot and shutdown actions initiated via the command line rather than the
+  API do not show up in a droplet's action history in the API.
 
 Observed Error Responses
 ------------------------
@@ -155,6 +157,7 @@ Other errors to get the messages for:
  * Creating a droplet (or doing anything?) when you haven't paid your bills (I saw that once)
  * Restoring a droplet to an image that isn't one of its backups
  * Unassigning an already-unassigned floating IP
+ * Registering a domain name that is already in DO's system
 -->
 
 <!-- vim:set nowrap: -->

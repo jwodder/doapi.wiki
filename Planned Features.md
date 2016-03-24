@@ -3,6 +3,7 @@
 - Make the code work in both Python 2 and Python 3
 - Add the ability to wait for a droplet to become unlocked (or locked?)
 - Support `HEAD` requests?
+- Allow sending request bodies when paginating?
 - I think Python 2.6 (and 3.0 <= Python < 3.2?) can be supported by adding:
 
         extras_require={':python_version=="2.6"': ['argparse']}
@@ -13,8 +14,12 @@
 
 ## Command-Line Interface
 
-- When creating/operating on multiple objects and one produces an error, there
-  should be an option for continuing with the rest (including waiting?)
+- Improved error handling
+    - When creating/operating on multiple objects and one produces an error,
+      there should be an option for continuing with the rest (including
+      waiting?)
+    - Add an option to cause error results to be returned alongside non-errors
+      in output lists?
 
 - Droplet action commands that require the droplet to be off should have a flag
   for ensuring it's off beforehand
@@ -151,9 +156,6 @@
 - Add a way to force `-K` arguments to `doapi-droplet new` to always be
   interpreted as filenames
 
-- Add an option to cause error results to be returned alongside non-errors in
-  output lists?
-
 - Add an option (`--quiet`?) to disable warnings about creating objects with
   names that are already taken
 
@@ -163,6 +165,8 @@
     - Do the same for `doapi-ssh-key new`?
 
 - Support referring to kernels by version strings?
+
+- Give `doapi-request` an `-o`/`--output` option?
 
 ### Internals
 
@@ -223,3 +227,5 @@
   everything
     - Give the `show` commands a `--qty` option for outputting just this number
 - Make `doapi` into a context manager that calls `close()` on exit?
+- Add a way to update a resource object in place after calling one of its
+  mutating methods?

@@ -17,6 +17,9 @@ Known Errors in the API Documentation
   appear in the examples).
 - The `region` field of action objects is stated to be a nullable string, but
   it is actually an object.
+- Despite what the written documentation (but not the curl example) may imply,
+  the body of a tag/untag request must be a dictionary with a `"resources"`
+  field containing an array of dicts, not a top-level array.
 
 Unanswered Questions About the API
 ==================================
@@ -119,6 +122,7 @@ Other Notes
 - There can be public images without slugs.
 - Reboot and shutdown actions initiated via the command line rather than the
   API do not show up in a droplet's action history in the API.
+- The elements of the `tags` field of a droplet object are strings.
 
 Observed Error Responses
 ------------------------
@@ -150,6 +154,7 @@ Creating a domain record with an invalid port | 422 | `"unprocessable_entity"` |
 Creating a domain record with an invalid weight | 422 | `"unprocessable_entity"` | `"Weight Weight must be an integer between 0 and 65535"`
 Deleting a DO-supplied public image | 403 | `"forbidden"` | `"You do not have permissions to perform this action."`
 Performing an API request when your rate limit is exhausted | 429 | `"too_many_requests"` | `"API Rate limit exceeded."` <!-- taken from documentation -->
+Omitting a required field from a POST body | 400 | `"parameter_missing"` | `"param is missing or the value is empty: $MISSING_FIELD"`
 
 <!--
 Other errors to get the messages for:

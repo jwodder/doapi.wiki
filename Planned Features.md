@@ -229,3 +229,6 @@
 - Make `doapi` into a context manager that calls `close()` on exit?
 - Add a way to update a resource object in place after calling one of its
   mutating methods?
+- Make Actionable an ABC?
+- Handle responses containing non-JSON data
+- Distinguish responses that are just `null` from empty responses?

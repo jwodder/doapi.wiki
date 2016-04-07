@@ -12,6 +12,9 @@
     not a good idea, as it lacks the `except FooError as e` syntax and the
     `str.format` method, among other things.)
 
+    - Problem: `importlib` still doesn't exist in 2.6 and 3.0 (use `imp`
+      instead?)
+
 ## Command-Line Interface
 
 - Improved error handling
@@ -159,14 +162,21 @@
 - Add an option (`--quiet`?) to disable warnings about creating objects with
   names that are already taken
 
-- Add a way to pass a file to `doapi-droplet new --user-data`
-
 - Make `doapi-droplet new --ssh-key` accept files containing more than one key
     - Do the same for `doapi-ssh-key new`?
 
 - Support referring to kernels by version strings?
 
 - Give `doapi-request` an `-o`/`--output` option?
+
+- Support referring to a snapshot named "snap" of a(n extent) droplet named
+  "drop" in the format "`drop/snap`" (and similarly for backup images?)
+
+- Give `doapi-request` an option for outputting the response body verbatim
+  instead of trying to parse & prettify it
+
+- Allow specifying `--params` dicts as (comma-separated?) sequences of
+  `key=value` pairs
 
 ### Internals
 
@@ -192,6 +202,11 @@
       normally?
 - Give `Resource` a `for_json()` method for recursively converting an object to
   a (meta-less) `dict` as would be sent over the API
+    - Rewrite `DOEncoder` to use `for_json` methods of objects that have them
+    - Make `doapi.request` use `DOEncoder` for serializing the request body
+    - Rather than calling `_taggable` on all non-`dict`s, make `Tag.tag` &
+      `Tag.untag` call `_taggable` on objects that have it and pass any other
+      values through unchanged to be eventually serialized by `DOEncoder`
 - Fix `Resource.__repr__`'s handling of meta attributes
     - Show `doapi_manager` and DomainRecord's `domain`
         - Should `doapi_manager` be omitted from nested objects?
@@ -219,16 +234,29 @@
   method of `doapi`
 - Add a public utility function for computing SSH public key fingerprints?
     - Support public keys with "options" fields?
+- Add a method for testing whether a given SSH key is already registered or not
 - Raise an exception if an Action errors out while waiting for it to complete?
 - Give `doapi` a `fetch_in_progress_actions` method?
 - Add logging?
 - Add methods for getting the number of droplets/images/etc. by making one
   request and checking the "meta" field rather than fetching & counting
   everything
+    - Would it be possible to instead make `paginate` add a "`total`" attribute
+      to the generators?
     - Give the `show` commands a `--qty` option for outputting just this number
 - Make `doapi` into a context manager that calls `close()` on exit?
 - Add a way to update a resource object in place after calling one of its
   mutating methods?
-- Make Actionable an ABC?
 - Handle responses containing non-JSON data
 - Distinguish responses that are just `null` from empty responses?
+- Give `doapi` a method for fetching a domain record from a given domain
+  without first fetching the domain object?
+- Add methods for waiting for a droplet (or image or floating IP?) to finish
+  being deleted
+- Support passing arbitrary extra arguments to all request methods?
+
+### Internals
+
+- Make Actionable an ABC?
+- Add a "Fetchable" ABC that defines the abstract property `_url` (API path
+  without the endpoint), concrete property `url`, and concrete method `fetch`?

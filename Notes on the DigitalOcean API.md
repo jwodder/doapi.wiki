@@ -3,17 +3,12 @@ Known Errors in the API Documentation
 
 - The docs state that paginated results are 25 per page by default; it is
   actually 20 per page.
-- The input attribute table for the "Snapshot a Droplet" action omits the
-  "name" attribute
 - Descriptions for accounts are missing.
-- The curl examples include an "available" field in droplet objects that is not
-  documented and doesn't seem to actually exist.
-- The "neighbor" requests are underdocumented.
 - The examples for "List all Droplet Neighbors" show the API returning an array
   of objects instead of just an object.
 - The documentation claims that the API accepts HEAD requests, but actually
   making such requests seems to always result in a 404.
-- The "locked" field of floating IP objects is not documented (though it does
+- The `locked` field of floating IP objects is not documented (though it does
   appear in the examples).
 - The `region` field of action objects is stated to be a nullable string, but
   it is actually an object.
@@ -88,8 +83,6 @@ Other Notes
   bytes of a big-endian integer.
 - Actions to assign & unassign floating IPs are only associated with the IPs,
   not the droplets.
-- Deleting an assigned floating IP causes an "unassign" action to automatically
-  happen first.
 - Floating IPs assigned to a droplet do not show up in the droplet's `networks`
   field.
 - A floating IP cannot be assigned to a droplet that already has another
@@ -98,8 +91,8 @@ Other Notes
   to fail.
 - Destroying a droplet with an assigned floating IP causes the IP to become
   unassigned but still remain.
-- Droplets have an undocumented `"attached_drives"` field corresponding to an
-  array of ... something.  When was that added?
+- Droplets have an undocumented `"drives"` field corresponding to an array of
+  ... something.  When was that added?
 - Responses to actions now include an undocumented `.links.actions` field
   containing an array of objects with `"href"` (action endpoint), `"id"`
   (action ID), and `"rel"` (description of the action) fields.
@@ -119,10 +112,11 @@ Other Notes
 - If one attempts to register an SSH key that actually consists of multiple
   (newline-separated) public keys, it appears that DigitalOcean will treat all
   of the keys after the first as part of the first key's comment.
-- There can be public images without slugs.
+- There can be public images with `null` slugs (or even no slugs?)
 - Reboot and shutdown actions initiated via the command line rather than the
   API do not show up in a droplet's action history in the API.
 - The elements of the `tags` field of a droplet object are strings.
+- Applying a tag to a resource that already has that tag does nothing.
 
 Observed Error Responses
 ------------------------
@@ -155,6 +149,7 @@ Creating a domain record with an invalid weight | 422 | `"unprocessable_entity"`
 Deleting a DO-supplied public image | 403 | `"forbidden"` | `"You do not have permissions to perform this action."`
 Performing an API request when your rate limit is exhausted | 429 | `"too_many_requests"` | `"API Rate limit exceeded."` <!-- taken from documentation -->
 Omitting a required field from a POST body | 400 | `"parameter_missing"` | `"param is missing or the value is empty: $MISSING_FIELD"`
+Using an invalid API token | 401 | `"unauthorized"` | `"Unable to authenticate you."`
 
 <!--
 Other errors to get the messages for:
@@ -163,6 +158,8 @@ Other errors to get the messages for:
  * Restoring a droplet to an image that isn't one of its backups
  * Unassigning an already-unassigned floating IP
  * Registering a domain name that is already in DO's system
+ * Creating a tag with an invalid name
+ * Assigning a floating IP to a droplet that already has one?
 -->
 
 <!-- vim:set nowrap: -->

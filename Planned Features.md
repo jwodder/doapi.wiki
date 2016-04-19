@@ -198,16 +198,44 @@
 - Should slugs be allowed as alternative identifiers for images the same way
   fingerprints are for SSH keys?  (This depends on the circumstances under
   which the API will allow a slug in place of an ID in the first place.)
-- Make `DomainRecord` more robust with regards to potentially lacking a
-  `doapi_manager` and/or `domain` object or having a string for a `domain`
-  object (cf. `ResourceWithDroplet`)
+- Give `fetch_<specific object>` methods an argument to make them return `None`
+  when the object doesn't exist/returns a 404 instead of erroring?
+    - Could this be done with a decorator?
+- Add a method for testing whether a given SSH key is already registered or not
+- Add methods for getting the number of droplets/images/etc. by making one
+  request and checking the "meta" field rather than fetching & counting
+  everything
+    - Would it be possible to instead make `paginate` add a "`total`" attribute
+      to the generators?
+    - Give the `show` commands a `--qty` option for outputting just this number
+- Give `doapi` a method for fetching a domain record from a given domain
+  without first fetching the domain object?
+- Add the SSH key autoregistration feature directly to `create_droplet`?
+- Give the library the same lookup-by-name functionality as the CLI?
+- Give the user a way to pass arbitrary extra arguments to `requests`
+- Handle responses containing non-JSON data
+- Distinguish responses that are just `null` from empty responses?
+- Support passing arbitrary extra arguments to all POST calls?
+
+### Actions & Waiting
+
 - Give `doapi` a `wait_objects` method that fetches each input object's last
   action, waits for it to complete, and returns the object fetched anew?
     - Add special handling for Actions that just waits on & returns them
       normally?
-- Rather than calling `_taggable` on all non-`dict`s, make `Tag.tag` &
-  `Tag.untag` call `_taggable` on objects that have it and pass any other
-  values through unchanged to be eventually serialized by `DOEncoder`
+- Give `Droplet` one or more methods that combine a "power off/on" action with
+  a regular droplet action so that the user can execute the latter action
+  properly without too much code
+    - Doing this on multiple droplets in parallel _must_ be supported
+- Once I'm sure `doapi-action`'s `all_in_progress` works correctly, make it a
+  method of `doapi`
+- Raise an exception if an Action errors out while waiting for it to complete?
+- Give `doapi` a `fetch_in_progress_actions` method?
+- Add methods for waiting for a droplet (or image or floating IP?) to finish
+  being deleted
+
+### Functionality that does not directly involve API calls
+
 - Fix `Resource.__repr__`'s handling of meta attributes
     - Show `doapi_manager` and DomainRecord's `domain`
         - Should `doapi_manager` be omitted from nested objects?
@@ -216,52 +244,27 @@
     - Do not show `droplet` when recursing inside a droplet
         - Only show `droplet` as an int?
     - Show `fields` as a dict with all nested objects converted to dicts?
-- Give `fetch_<specific object>` methods an argument to make them return `None`
-  when the object doesn't exist/returns a 404 instead of erroring?
-    - Could this be done with a decorator?
 - Add a public function/static method for getting the user's API token using
   the same rules as the command-line programs
-- Give `Droplet` one or more methods that combine a "power off/on" action with
-  a regular droplet action so that the user can execute the latter action
-  properly without too much code
-    - Doing this on multiple droplets in parallel _must_ be supported
 - Give `Networks` an `__iter__` method?
 - Give `FloatingIP` methods for converting to an int and/or whatever the
   sockets libraries use for IP addresses?
-- Give the user a way to pass arbitrary extra arguments to `requests`
-- Once I'm sure `doapi-action`'s `all_in_progress` works correctly, make it a
-  method of `doapi`
 - Add a public utility function (`SSHKey.find_fingerprint`?) for computing SSH
   public key fingerprints?
     - Support public keys with "options" fields?
-- Add a method for testing whether a given SSH key is already registered or not
-- Raise an exception if an Action errors out while waiting for it to complete?
-- Give `doapi` a `fetch_in_progress_actions` method?
 - Add logging
-- Add methods for getting the number of droplets/images/etc. by making one
-  request and checking the "meta" field rather than fetching & counting
-  everything
-    - Would it be possible to instead make `paginate` add a "`total`" attribute
-      to the generators?
-    - Give the `show` commands a `--qty` option for outputting just this number
 - Make `doapi` into a context manager that calls `close()` on exit?
 - Add a way to update a resource object in place after calling one of its
   mutating methods?
-- Handle responses containing non-JSON data
-- Distinguish responses that are just `null` from empty responses?
-- Give `doapi` a method for fetching a domain record from a given domain
-  without first fetching the domain object?
-- Add methods for waiting for a droplet (or image or floating IP?) to finish
-  being deleted
-- Support passing arbitrary extra arguments to all request methods?
-- Add the SSH key autoregistration feature directly to `create_droplet`?
-- Give the library the same lookup-by-name functionality as the CLI?
-- Give `Droplet` a method that calls `shutdown`, waits for it to complete, and
-  then if that fails calls `power_off`
-    - Add a similar method for `reboot` and `power_cycle`
 
 ### Internals
 
 - Make Actionable an ABC?
 - Add a "Fetchable" ABC that defines the abstract property `_url` (API path
   without the endpoint), concrete property `url`, and concrete method `fetch`?
+- Rather than calling `_taggable` on all non-`dict`s, make `Tag.tag` &
+  `Tag.untag` call `_taggable` on objects that have it and pass any other
+  values through unchanged to be eventually serialized by `DOEncoder`
+- Make `DomainRecord` more robust with regards to potentially lacking a
+  `doapi_manager` and/or `domain` object or having a string for a `domain`
+  object (cf. `ResourceWithDroplet`)

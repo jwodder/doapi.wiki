@@ -1,16 +1,16 @@
 # Features for Future Releases
 
 - Make the code work in both Python 2 and Python 3
-- Add the ability to wait for a droplet to become unlocked (or locked?)
+- Add the ability to wait for a floating IP to become locked/unlocked?
 - Support `HEAD` requests?
 - Allow sending request bodies when paginating?
 - I think Python 2.6 (and 3.0 <= Python < 3.2?) can be supported by adding:
 
         extras_require={':python_version=="2.6"': ['argparse']}
 
-    to `setup.py`; look into this.  (Note that support for pre-2.6 Python is
-    not a good idea, as it lacks the `except FooError as e` syntax and the
-    `str.format` method, among other things.)
+    to `setup.py`; look into this.  (See PEP 496? PEP 508?)  (Note that support
+    for pre-2.6 Python is not a good idea, as it lacks the `except FooError as
+    e` syntax and the `str.format` method, among other things.)
 
     - Problem: `importlib` still doesn't exist in 2.6 and 3.0 (use `imp`
       instead?)
@@ -178,6 +178,11 @@
 - Allow specifying `--params` dicts as (comma-separated?) sequences of
   `key=value` pairs
 
+- When waiting for an action to complete, exit with a nonzero status if the
+  action errors out (or times out?)
+
+- Give `show` etc. commands options for tabular output with prettytable?
+
 ### Internals
 
 - When not all objects of a type have been cached, labels that are valid IDs
@@ -200,13 +205,9 @@
   action, waits for it to complete, and returns the object fetched anew?
     - Add special handling for Actions that just waits on & returns them
       normally?
-- Give `Resource` a `for_json()` method for recursively converting an object to
-  a (meta-less) `dict` as would be sent over the API
-    - Rewrite `DOEncoder` to use `for_json` methods of objects that have them
-    - Make `doapi.request` use `DOEncoder` for serializing the request body
-    - Rather than calling `_taggable` on all non-`dict`s, make `Tag.tag` &
-      `Tag.untag` call `_taggable` on objects that have it and pass any other
-      values through unchanged to be eventually serialized by `DOEncoder`
+- Rather than calling `_taggable` on all non-`dict`s, make `Tag.tag` &
+  `Tag.untag` call `_taggable` on objects that have it and pass any other
+  values through unchanged to be eventually serialized by `DOEncoder`
 - Fix `Resource.__repr__`'s handling of meta attributes
     - Show `doapi_manager` and DomainRecord's `domain`
         - Should `doapi_manager` be omitted from nested objects?
@@ -220,8 +221,6 @@
     - Could this be done with a decorator?
 - Add a public function/static method for getting the user's API token using
   the same rules as the command-line programs
-- Give `Droplet` methods for simply ensuring that the droplet is on/off? (i.e.,
-  that don't error if it's already on/off)
 - Give `Droplet` one or more methods that combine a "power off/on" action with
   a regular droplet action so that the user can execute the latter action
   properly without too much code
@@ -232,12 +231,13 @@
 - Give the user a way to pass arbitrary extra arguments to `requests`
 - Once I'm sure `doapi-action`'s `all_in_progress` works correctly, make it a
   method of `doapi`
-- Add a public utility function for computing SSH public key fingerprints?
+- Add a public utility function (`SSHKey.find_fingerprint`?) for computing SSH
+  public key fingerprints?
     - Support public keys with "options" fields?
 - Add a method for testing whether a given SSH key is already registered or not
 - Raise an exception if an Action errors out while waiting for it to complete?
 - Give `doapi` a `fetch_in_progress_actions` method?
-- Add logging?
+- Add logging
 - Add methods for getting the number of droplets/images/etc. by making one
   request and checking the "meta" field rather than fetching & counting
   everything
@@ -254,6 +254,11 @@
 - Add methods for waiting for a droplet (or image or floating IP?) to finish
   being deleted
 - Support passing arbitrary extra arguments to all request methods?
+- Add the SSH key autoregistration feature directly to `create_droplet`?
+- Give the library the same lookup-by-name functionality as the CLI?
+- Give `Droplet` a method that calls `shutdown`, waits for it to complete, and
+  then if that fails calls `power_off`
+    - Add a similar method for `reboot` and `power_cycle`
 
 ### Internals
 

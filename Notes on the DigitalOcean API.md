@@ -117,13 +117,20 @@ Other Notes
   API do not show up in a droplet's action history in the API.
 - The elements of the `tags` field of a droplet object are strings.
 - Applying a tag to a resource that already has that tag does nothing.
+- It seems that the status of a `shutdown` action only indicates whether the
+  `shutdown` program has been invoked; the program can then go on to fail, and
+  the `shutdown` action will remain `completed`.
+- It is possible for there to exist two kernels (for the same droplet) with the
+  same name & version but different IDs.
+- It is possible for a kernel's version to be `null`.
 
 Observed Error Responses
 ------------------------
 
 The body of an error response is a JSON object with two fields: `"id"`,
 containing a string naming the associated HTTP status code, and `"message"`,
-containing a human-readable message.
+containing a human-readable message.  500 errors also come with a
+`"request_id"` field containing a UUID.
 
 Cause | HTTP Status | `id` | `message`
 ----- | ----------- | ---- | ---------
@@ -150,6 +157,7 @@ Deleting a DO-supplied public image | 403 | `"forbidden"` | `"You do not have pe
 Performing an API request when your rate limit is exhausted | 429 | `"too_many_requests"` | `"API Rate limit exceeded."` <!-- taken from documentation -->
 Omitting a required field from a POST body | 400 | `"parameter_missing"` | `"param is missing or the value is empty: $MISSING_FIELD"`
 Using an invalid API token | 401 | `"unauthorized"` | `"Unable to authenticate you."`
+Internal server error | 500 | `"api_error"` | `"Looks like something went wrong. If this continues, please open a support ticket so we can help you out. "`
 
 <!--
 Other errors to get the messages for:

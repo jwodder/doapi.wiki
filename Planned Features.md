@@ -233,6 +233,20 @@
 - Give `doapi` a `fetch_in_progress_actions` method?
 - Add methods for waiting for a droplet (or image or floating IP?) to finish
   being deleted
+- idea: Add a "Waitable" ABC for Actions, statuses of objects, groups thereof,
+  and eventually multi-stage operations with the following methods:
+    - `poll()` — check whether what we're waiting for has happened; returns
+      `True` if it has or `False` if we're still waiting and raises an
+      exception if the event failed
+    - `wait` — calls `poll` until something happens
+    - `raise_for_error`?
+    - `status` (property) ?
+    - `object`(?) (property) — the underlying object (Action, Droplet, etc.)
+      being waited on
+
+    Note that Droplets will not implement this ABC; instead, the act of waiting
+    for a droplet's status to be a certain value will be its own Waitable
+    class.
 
 ### Functionality that does not directly involve API calls
 

@@ -49,6 +49,7 @@ Unanswered Questions About the API
   & recreated in the interim.  Look into this.  (Or maybe they fixed it?)
 - Can a droplet, image, or SSH key have an integer string as its name?
 - Can an SSH key have a fingerprint as its name?
+- Do private images have "locked" attributes?
 
 Other Notes
 ===========
@@ -123,6 +124,10 @@ Other Notes
 - It is possible for there to exist two kernels (for the same droplet) with the
   same name & version but different IDs.
 - It is possible for a kernel's version to be `null`.
+- The API previously had [a feature for "upgrading"
+  droplets](https://www.digitalocean.com/community/tutorials/how-to-manually-initiate-droplet-upgrade-to-latest-digitalocean-cloud),
+  but this has since been
+  [removed](https://www.digitalocean.com/community/questions/upgrade-droplet-api-action-gone).
 
 Observed Error Responses
 ------------------------
@@ -158,6 +163,7 @@ Performing an API request when your rate limit is exhausted | 429 | `"too_many_r
 Omitting a required field from a POST body | 400 | `"parameter_missing"` | `"param is missing or the value is empty: $MISSING_FIELD"`
 Using an invalid API token | 401 | `"unauthorized"` | `"Unable to authenticate you."`
 Internal server error | 500 | `"api_error"` | `"Looks like something went wrong. If this continues, please open a support ticket so we can help you out. "`
+Assigning a floating IP to a locked(?) droplet | 422 | `"unprocessable_entity"` | `"Droplet already has a pending event."`
 
 <!--
 Other errors to get the messages for:

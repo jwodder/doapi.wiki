@@ -12,6 +12,7 @@
     for pre-2.6 Python is not a good idea, as it lacks the `except FooError as
     e` syntax and the `str.format` method, among other things.)
 
+    - cf. <http://stackoverflow.com/q/21082091/744178>
     - Problem: `importlib` still doesn't exist in 2.6 and 3.0 (use `imp`
       instead?)
 
@@ -23,12 +24,11 @@
       waiting?)
     - Add an option to cause error results to be returned alongside non-errors
       in output lists?
+    - Always output descriptive error messages when the user tries to operate
+      on an object that doesn't exist
 
 - Droplet action commands that require the droplet to be off should have a flag
   for ensuring it's off beforehand
-
-- Give `doapi-droplet` commands that simply ensure that their arguments are
-  on/off
 
 - Add `--all` options for everything that takes a list of objects to operate
   on? (except the "delete" commands; that'd be bad)
@@ -71,7 +71,7 @@
       same fingerprint (and another for returning the pre-existing key in that
       case?)
         - Do the same thing for key names?
-    - Add an option for passing the entire key as a string
+    - Add an option for passing the entire key as a string?
     - Add a way to fetch keys with the same fingerprint as a key in a given
       file
     - Add a way to create an SSH key without specifying a name?
@@ -165,11 +165,9 @@
 - Make `doapi-droplet new --ssh-key` accept files containing more than one key
     - Do the same for `doapi-ssh-key new`?
 
-- Support referring to kernels by version strings?
-
 - Give `doapi-request` an `-o`/`--output` option?
 
-- Support referring to a snapshot named "snap" of a(n extent) droplet named
+- Support referring to a snapshot named "snap" of a(n extant) droplet named
   "drop" in the format "`drop/snap`" (and similarly for backup images?)
 
 - Give `doapi-request` an option for outputting the response body verbatim
@@ -219,18 +217,13 @@
 
 ### Actions & Waiting
 
-- Give `doapi` a `wait_objects` method that fetches each input object's last
-  action, waits for it to complete, and returns the object fetched anew?
-    - Add special handling for Actions that just waits on & returns them
-      normally?
 - Give `Droplet` one or more methods that combine a "power off/on" action with
   a regular droplet action so that the user can execute the latter action
   properly without too much code
     - Doing this on multiple droplets in parallel _must_ be supported
 - Once I'm sure `doapi-action`'s `all_in_progress` works correctly, make it a
-  method of `doapi`
+  method of `doapi` (`fetch_in_progress_actions`?)
 - Raise an exception if an Action errors out while waiting for it to complete?
-- Give `doapi` a `fetch_in_progress_actions` method?
 - Add methods for waiting for a droplet (or image or floating IP?) to finish
   being deleted
 - idea: Add a "Waitable" ABC for Actions, statuses of objects, groups thereof,
@@ -254,19 +247,15 @@
     - Show `doapi_manager` and DomainRecord's `domain`
         - Should `doapi_manager` be omitted from nested objects?
     - Do not show `_meta_attrs` (which isn't supposed to be in `vars()` anyway)
-      or Network's `ip_version`
-    - Do not show `droplet` when recursing inside a droplet
-        - Only show `droplet` as an int?
+      or NetworkInterface's `ip_version`
     - Show `fields` as a dict with all nested objects converted to dicts?
 - Add a public function/static method for getting the user's API token using
   the same rules as the command-line programs
 - Give `Networks` an `__iter__` method?
-- Give `FloatingIP` methods for converting to an int and/or whatever the
-  sockets libraries use for IP addresses?
 - Add a public utility function (`SSHKey.find_fingerprint`?) for computing SSH
   public key fingerprints?
     - Support public keys with "options" fields?
-- Add logging
+- Add debug logging
 - Make `doapi` into a context manager that calls `close()` on exit?
 - Add a way to update a resource object in place after calling one of its
   mutating methods?
@@ -276,9 +265,10 @@
 - Make Actionable an ABC?
 - Add a "Fetchable" ABC that defines the abstract property `_url` (API path
   without the endpoint), concrete property `url`, and concrete method `fetch`?
-- Rather than calling `_taggable` on all non-`dict`s, make `Tag.tag` &
-  `Tag.untag` call `_taggable` on objects that have it and pass any other
-  values through unchanged to be eventually serialized by `DOEncoder`
 - Make `DomainRecord` more robust with regards to potentially lacking a
   `doapi_manager` and/or `domain` object or having a string for a `domain`
-  object (cf. `ResourceWithDroplet`)
+  object
+- Give `_wait` an argument for sleeping before the first fetch, for use by
+  methods that pass just-fetched objects to it
+- Make all exceptions inherit from a common do-nothing class? (named
+  `DOAPIError`?  Then what will `DOAPIError` have to be renamed to?)

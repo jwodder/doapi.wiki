@@ -57,10 +57,12 @@ Other Notes
 - When results are paginated, any URL query string parameters that were set in
   the initial request (except "page", of course) will be present in all of the
   link URLs, even meaningless parameters added by the user.
+
 - The follow droplet actions can only be performed when the droplet is already
   on:
     - `power_off`
     - ???
+
 - The follow droplet actions can only be performed when the droplet is already
   off:
     - `snapshot`
@@ -92,8 +94,8 @@ Other Notes
   to fail.
 - Destroying a droplet with an assigned floating IP causes the IP to become
   unassigned but still remain.
-- Droplets have an undocumented `"drives"` field corresponding to an array of
-  ... something.  When was that added?
+- Droplets have an undocumented `"drive_ids"` field corresponding to an array
+  of ... something.  When was that added?
 - Responses to actions now include an undocumented `.links.actions` field
   containing an array of objects with `"href"` (action endpoint), `"id"`
   (action ID), and `"rel"` (description of the action) fields.
@@ -128,6 +130,8 @@ Other Notes
   droplets](https://www.digitalocean.com/community/tutorials/how-to-manually-initiate-droplet-upgrade-to-latest-digitalocean-cloud),
   but this has since been
   [removed](https://www.digitalocean.com/community/questions/upgrade-droplet-api-action-gone).
+- Trying to add a nonexistent tag to a resource gives you a 404; the tag will
+  not be created for you.
 
 Observed Error Responses
 ------------------------

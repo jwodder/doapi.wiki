@@ -45,6 +45,7 @@ Design Decisions Made for the Library
     - `fromISO8601`
     - `toISO8601`
     - `int2ipv4`
+    - `for_json`
 - Classes are given `__str__` methods if & only if the resulting strings are
   usable in API requests (except `NetworkInterface`, which gets a `__str__`
   method that returns the IP address because that's probably all you want from

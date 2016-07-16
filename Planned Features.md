@@ -13,8 +13,7 @@
     e` syntax and the `str.format` method, among other things.)
 
     - cf. <http://stackoverflow.com/q/21082091/744178>
-    - Problem: `importlib` still doesn't exist in 2.6 and 3.0 (use `imp`
-      instead?)
+    - Problem: `importlib` doesn't exist in 2.6 and 3.0 (use `imp` instead?)
 
 ## Command-Line Interface
 
@@ -175,6 +174,8 @@
 
 - Allow specifying `--params` dicts as (comma-separated?) sequences of
   `key=value` pairs
+    - Alternatively, allow specifying params via multiple `-P key=value`
+      arguments
 
 - When waiting for an action to complete, exit with a nonzero status if the
   action errors out (or times out?)
@@ -214,6 +215,9 @@
 - Handle responses containing non-JSON data
 - Distinguish responses that are just `null` from empty responses?
 - Support passing arbitrary extra arguments to all POST calls?
+- Support passing arbitrary extra arguments to `fetch_all_images`?
+- Support passing arbitrary extra arguments to all `fetch_all_*` methods?
+- Convert RateLimit-Reset to a `datetime`?
 
 ### Actions & Waiting
 
@@ -262,7 +266,6 @@
 
 ### Internals
 
-- Make Actionable an ABC?
 - Add a "Fetchable" ABC that defines the abstract property `_url` (API path
   without the endpoint), concrete property `url`, and concrete method `fetch`?
 - Make `DomainRecord` more robust with regards to potentially lacking a

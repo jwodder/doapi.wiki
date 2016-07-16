@@ -38,7 +38,7 @@ Design Decisions Made for the Library
     - `ResourceWithID`
     - `Actionable`
     - the `_droplet`, `_action`, `_ssh_key`, `_image`, `_region`, `_size`,
-      `_domain`, and `_floating_ip` methods of `doapi`
+      `_domain`, `_floating_ip`, and `_tag` methods of `doapi`
     - `doapi._wait()`
     - `Domain._record()`
     - `SSHKey._id`

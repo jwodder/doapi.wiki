@@ -49,7 +49,6 @@ Unanswered Questions About the API
   & recreated in the interim.  Look into this.  (Or maybe they fixed it?)
 - Can a droplet, image, or SSH key have an integer string as its name?
 - Can an SSH key have a fingerprint as its name?
-- Do private images have "locked" attributes?
 
 Other Notes
 ===========
@@ -94,8 +93,6 @@ Other Notes
   to fail.
 - Destroying a droplet with an assigned floating IP causes the IP to become
   unassigned but still remain.
-- Droplets have an undocumented `"drive_ids"` field corresponding to an array
-  of ... something.  When was that added?
 - Responses to actions now include an undocumented `.links.actions` field
   containing an array of objects with `"href"` (action endpoint), `"id"`
   (action ID), and `"rel"` (description of the action) fields.
@@ -132,6 +129,18 @@ Other Notes
   [removed](https://www.digitalocean.com/community/questions/upgrade-droplet-api-action-gone).
 - Trying to add a nonexistent tag to a resource gives you a 404; the tag will
   not be created for you.
+- A newly-created snapshot image will not have any actions in its history.
+- It is possible for a `power_cycle` command to be issued from the affected
+  droplet and for the API to respond before the power cycle begins.
+- There are no restrictions against naming a snapshot something like
+  "`@#$%^&*`."
+- Deleted snapshots can still be listed in a droplet's `snapshot_ids` for a
+  period of time.  (This might be a bug.)
+- Requests to `/v2/images?private=false` will ignore the `private` parameter
+  and return all images
+- Private images do not have "locked" attributes
+- A request to `/v2/droplets?tag_name=nonexistent_tag` simply returns an empty
+  list rather than 404'ing.
 
 Observed Error Responses
 ------------------------
@@ -168,6 +177,8 @@ Omitting a required field from a POST body | 400 | `"parameter_missing"` | `"par
 Using an invalid API token | 401 | `"unauthorized"` | `"Unable to authenticate you."`
 Internal server error | 500 | `"api_error"` | `"Looks like something went wrong. If this continues, please open a support ticket so we can help you out. "`
 Assigning a floating IP to a locked(?) droplet | 422 | `"unprocessable_entity"` | `"Droplet already has a pending event."`
+Resizing a droplet to a smaller size | 422 | `"unprocessable_entity"` | `"Size can not be smaller than the Droplet's original size"`
+Creating a tag with an invalid name | 422 | `"unprocessable_entity"` | `"Name only allows alphanumerice characters, dashes, underscores, and colons"`
 
 <!--
 Other errors to get the messages for:
@@ -176,7 +187,6 @@ Other errors to get the messages for:
  * Restoring a droplet to an image that isn't one of its backups
  * Unassigning an already-unassigned floating IP
  * Registering a domain name that is already in DO's system
- * Creating a tag with an invalid name
  * Assigning a floating IP to a droplet that already has one?
 -->
 

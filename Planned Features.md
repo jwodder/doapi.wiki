@@ -133,6 +133,9 @@
   skipping objects that don't exist?
     - Only support this option when `--multiple` is also supplied?
 
+- Give `delete` commands (and others?) a `--force` option for deleting as much
+  as possible even if some of the given objects don't exist
+
 - Give all commands that either have `--wait` (except 'new') or are 'wait' an
   option for dumping the manipulated objects instead of the completed actions
     - Because fetching objects while an action is still in progress on them
@@ -182,6 +185,11 @@
 
 - Give `show` etc. commands options for tabular output with prettytable?
 
+- Make `doapi-droplet tag` automatically create the tag if it doesn't already
+  exist?
+
+- Add confirmation prompts when deleting objects
+
 ### Internals
 
 - When not all objects of a type have been cached, labels that are valid IDs
@@ -218,6 +226,8 @@
 - Support passing arbitrary extra arguments to `fetch_all_images`?
 - Support passing arbitrary extra arguments to all `fetch_all_*` methods?
 - Convert RateLimit-Reset to a `datetime`?
+- Let the `image` argument to `Droplet.rebuild` default to the droplet's
+  current image?
 
 ### Actions & Waiting
 
@@ -230,8 +240,9 @@
 - Raise an exception if an Action errors out while waiting for it to complete?
 - Add methods for waiting for a droplet (or image or floating IP?) to finish
   being deleted
-- idea: Add a "Waitable" ABC for Actions, statuses of objects, groups thereof,
-  and eventually multi-stage operations with the following methods:
+- idea: Add a "Waitable" ("Awaitable"?) ABC for Actions, statuses of objects,
+  groups thereof, and eventually multi-stage operations with the following
+  methods:
     - `poll()` — check whether what we're waiting for has happened; returns
       `True` if it has or `False` if we're still waiting and raises an
       exception if the event failed
@@ -260,9 +271,11 @@
   public key fingerprints?
     - Support public keys with "options" fields?
 - Add debug logging
+    - Add a universal command-line option for controlling logging
 - Make `doapi` into a context manager that calls `close()` on exit?
 - Add a way to update a resource object in place after calling one of its
   mutating methods?
+- Give `Image` and `Volume` a `region_slug` property?
 
 ### Internals
 

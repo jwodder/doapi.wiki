@@ -14,6 +14,9 @@ Design Decisions Made for the CLI
     - `doapi-droplet new` gets a pass because (a) there's no obvious order to
       put the image, region, & size in, and (b) future features are planned
       that would allow the user to leave out some or all of these arguments.
+    - `doapi-droplet snapshot` gets a pass because the API allows snapshotting
+      multiple droplets at once via tags, and not allowing the same operation
+      without a tag would be weird.
 - `doapi-droplet`: `show-upgrades` and `show-snapshots` are named as such
   (instead of "`upgrades`" and "`snapshots`") in order to avoid confusion with
   `upgrade` and `snapshot`.
@@ -52,6 +55,12 @@ Design Decisions Made for the Library
   it anyway).
 - The result of mixing different `doapi` objects and their resources is
   undefined.
+- Lone resource IDs returned inside other resource objects (i.e., the elements
+  of `Droplet.backup_ids`, `Droplet.snapshot_ids`, `Droplet.volume_ids`, and
+  `Volume.droplet_ids`) should not be converted to actual Resource objects, as
+  this would result in the user being given objects with only the most minimal
+  of functionality and only a single field populated, which (a) is barely
+  useful, and (b) seems to violate the principle of least surprise.
 - Documentation:
     - Documentation for the non-private methods & attributes will assume that
       all objects were created using public interfaces and will not list all

@@ -49,6 +49,8 @@ Unanswered Questions About the API
   & recreated in the interim.  Look into this.  (Or maybe they fixed it?)
 - Can a droplet, image, or SSH key have an integer string as its name?
 - Can an SSH key have a fingerprint as its name?
+- What happens if you act on a group of droplets by tag when some but not all
+  of them can have the given action performed on them at that time?
 
 Other Notes
 ===========
@@ -141,13 +143,26 @@ Other Notes
 - Private images do not have "locked" attributes
 - A request to `/v2/droplets?tag_name=nonexistent_tag` simply returns an empty
   list rather than 404'ing.
+- It's possible for the `size_gigabytes` field of an image to be `null`.
+- The `region` and `region_slug` fields of an action may be `null`, such as for
+  image deletion actions.
+- It seems that volume actions are not listed under `/v2/actions` and cannot be
+  retrieved with `/v2/volumes/$ID/actions` unless the volume is attached to a
+  droplet.  (Bug?)
+- Two different volumes are allowed to have the same name as long as they are
+  in different regions.
+- Retrieving volumes by just name or region (i.e., `GET /v2/volumes?name=NAME`
+  or `GET /v2/volumes?region=REGION`) is allowed, though not explicitly
+  documented.
+    - This does not apply to deleting volumes, as that requires both a name and
+      region (or just the ID).
 
 Observed Error Responses
 ------------------------
 
 The body of an error response is a JSON object with two fields: `"id"`,
 containing a string naming the associated HTTP status code, and `"message"`,
-containing a human-readable message.  500 errors also come with a
+containing a human-readable message.  Some errors also come with a
 `"request_id"` field containing a UUID.
 
 Cause | HTTP Status | `id` | `message`
@@ -179,6 +194,8 @@ Internal server error | 500 | `"api_error"` | `"Looks like something went wrong.
 Assigning a floating IP to a locked(?) droplet | 422 | `"unprocessable_entity"` | `"Droplet already has a pending event."`
 Resizing a droplet to a smaller size | 422 | `"unprocessable_entity"` | `"Size can not be smaller than the Droplet's original size"`
 Creating a tag with an invalid name | 422 | `"unprocessable_entity"` | `"Name only allows alphanumerice characters, dashes, underscores, and colons"`
+Creating a volume with a name that already exists in the given region | 409 | `"already_exists"` | `"already exists"`
+Attempting any volume-related operation (even `GET /v2/volumes?region=REGION`) on a region that doesn't support volumes | 422 | `"unprocessable_entity"` | `"Storage is not supported for this region"`
 
 <!--
 Other errors to get the messages for:

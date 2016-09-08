@@ -54,11 +54,14 @@ Unanswered Questions About the API
 
 Other Notes
 ===========
-
 - When results are paginated, any URL query string parameters that were set in
   the initial request (except "page", of course) will be present in all of the
   link URLs, even meaningless parameters added by the user.
+- There appear to be no constraints on having two or more droplets, images, or
+  SSH keys with the same name.
 
+Droplets
+--------
 - The follow droplet actions can only be performed when the droplet is already
   on:
     - `power_off`
@@ -76,12 +79,45 @@ Other Notes
 
 - The `enable_ipv6` action does not require the droplet to be off, and it does
   not turn the droplet off.
-- There appear to be no constraints on having two or more droplets, images, or
-  SSH keys with the same name.
-- Snapshots are allowed to have the same name as an image slug.
 - It appears that a droplet is "locked" iff there is currently an action in
   progress on it.
 - Droplet names can only contain alphanumeric characters, `.`, and `-`.
+- `next_backup_window` objects apparently consist of just `"start"` and `"end"`
+  fields containing timestamps.
+- The feature for creating multiple droplets at once won't let you create more
+  than ten droplets at a time.
+- Reboot and shutdown actions initiated via the command line rather than the
+  API do not show up in a droplet's action history in the API.
+- The elements of the `tags` field of a droplet object are strings.
+- It seems that the status of a `shutdown` action only indicates whether the
+  `shutdown` program has been invoked; the program can then go on to fail, and
+  the `shutdown` action will remain `completed`.
+- It is possible for there to exist two kernels (for the same droplet) with the
+  same name & version but different IDs.
+- It is possible for a kernel's version to be `null`.
+- The API previously had [a feature for "upgrading"
+  droplets](https://www.digitalocean.com/community/tutorials/how-to-manually-initiate-droplet-upgrade-to-latest-digitalocean-cloud),
+  but this has since been
+  [removed](https://www.digitalocean.com/community/questions/upgrade-droplet-api-action-gone).
+- It is possible for a `power_cycle` command to be issued from the affected
+  droplet and for the API to respond before the power cycle begins.
+- Deleted snapshots can still be listed in a droplet's `snapshot_ids` for a
+  period of time.  (This might be a bug.)
+
+Images
+------
+- Snapshots are allowed to have the same name as an image slug.
+- There can be public images with `null` slugs (or even no slugs?)
+- A newly-created snapshot image will not have any actions in its history.
+- There are no restrictions against naming a snapshot something like
+  "`@#$%^&*`."
+- Requests to `/v2/images?private=false` will ignore the `private` parameter
+  and return all images
+- Private images do not have "locked" attributes
+- It's possible for the `size_gigabytes` field of an image to be `null`.
+
+Floating IPs
+------------
 - An action associated with a floating IP has a `resource_type` of
   `"floating_ip"` and a `resource_id` equal to the IP address interpreted as
   bytes of a big-endian integer.
@@ -95,57 +131,43 @@ Other Notes
   to fail.
 - Destroying a droplet with an assigned floating IP causes the IP to become
   unassigned but still remain.
+
+Actions
+-------
 - Responses to actions now include an undocumented `.links.actions` field
   containing an array of objects with `"href"` (action endpoint), `"id"`
   (action ID), and `"rel"` (description of the action) fields.
-- `next_backup_window` objects apparently consist of just `"start"` and `"end"`
-  fields containing timestamps.
-- The feature for creating multiple droplets at once won't let you create more
-  than ten droplets at a time.
 - Records of old actions are retained even when the resources they operated on
   are deleted.
+- The `region` and `region_slug` fields of an action may be `null`, such as for
+  image deletion actions.
+
+SSH Keys
+--------
 - Creating an SSH key with an empty `"name"` field will result in the new key
   resource using the key's comment field as its name.  If the comment field is
   empty or absent, an abbreviated form of the actual body of the public key
   will be used for the name instead.
-- If you attempt to create a domain record with a non-integral value for port,
-  priority, and/or weight that nevertheless falls within the allowed integer
-  range, the value will be rounded down to the nearest integer.
 - If one attempts to register an SSH key that actually consists of multiple
   (newline-separated) public keys, it appears that DigitalOcean will treat all
   of the keys after the first as part of the first key's comment.
-- There can be public images with `null` slugs (or even no slugs?)
-- Reboot and shutdown actions initiated via the command line rather than the
-  API do not show up in a droplet's action history in the API.
-- The elements of the `tags` field of a droplet object are strings.
+
+Domains & Domain Records
+------------------------
+- If you attempt to create a domain record with a non-integral value for port,
+  priority, and/or weight that nevertheless falls within the allowed integer
+  range, the value will be rounded down to the nearest integer.
+
+Tags
+----
 - Applying a tag to a resource that already has that tag does nothing.
-- It seems that the status of a `shutdown` action only indicates whether the
-  `shutdown` program has been invoked; the program can then go on to fail, and
-  the `shutdown` action will remain `completed`.
-- It is possible for there to exist two kernels (for the same droplet) with the
-  same name & version but different IDs.
-- It is possible for a kernel's version to be `null`.
-- The API previously had [a feature for "upgrading"
-  droplets](https://www.digitalocean.com/community/tutorials/how-to-manually-initiate-droplet-upgrade-to-latest-digitalocean-cloud),
-  but this has since been
-  [removed](https://www.digitalocean.com/community/questions/upgrade-droplet-api-action-gone).
 - Trying to add a nonexistent tag to a resource gives you a 404; the tag will
   not be created for you.
-- A newly-created snapshot image will not have any actions in its history.
-- It is possible for a `power_cycle` command to be issued from the affected
-  droplet and for the API to respond before the power cycle begins.
-- There are no restrictions against naming a snapshot something like
-  "`@#$%^&*`."
-- Deleted snapshots can still be listed in a droplet's `snapshot_ids` for a
-  period of time.  (This might be a bug.)
-- Requests to `/v2/images?private=false` will ignore the `private` parameter
-  and return all images
-- Private images do not have "locked" attributes
 - A request to `/v2/droplets?tag_name=nonexistent_tag` simply returns an empty
   list rather than 404'ing.
-- It's possible for the `size_gigabytes` field of an image to be `null`.
-- The `region` and `region_slug` fields of an action may be `null`, such as for
-  image deletion actions.
+
+Volumes
+-------
 - It seems that volume actions are not listed under `/v2/actions` and cannot be
   retrieved with `/v2/volumes/$ID/actions` unless the volume is attached to a
   droplet.  (Bug?)
@@ -159,7 +181,6 @@ Other Notes
 
 Observed Error Responses
 ------------------------
-
 The body of an error response is a JSON object with two fields: `"id"`,
 containing a string naming the associated HTTP status code, and `"message"`,
 containing a human-readable message.  Some errors also come with a

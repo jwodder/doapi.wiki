@@ -275,7 +275,7 @@
 - Make `doapi` into a context manager that calls `close()` on exit?
 - Add a way to update a resource object in place after calling one of its
   mutating methods?
-- Give `Image` and `Volume` a `region_slug` property?
+- Give `Volume` a `region_slug` property?
 
 ### Internals
 

@@ -15,6 +15,8 @@ Known Errors in the API Documentation
 - Despite what the written documentation (but not the curl example) may imply,
   the body of a tag/untag request must be a dictionary with a `"resources"`
   field containing an array of dicts, not a top-level array.
+- When creating a droplet, the parameter for specifying volumes to attach is
+  named `"volumes"`, not `"volume"`.
 
 Unanswered Questions About the API
 ==================================
@@ -103,6 +105,9 @@ Droplets
   droplet and for the API to respond before the power cycle begins.
 - Deleted snapshots can still be listed in a droplet's `snapshot_ids` for a
   period of time.  (This might be a bug.)
+- Unknown parameters in a droplet creation action will be silently ignored.
+- The `"volumes"` parameter is ignored when creating multiple droplets at once
+  (even if you're only creating a single droplet!).
 
 Images
 ------
@@ -168,16 +173,30 @@ Tags
 
 Volumes
 -------
-- It seems that volume actions are not listed under `/v2/actions` and cannot be
-  retrieved with `/v2/volumes/$ID/actions` unless the volume is attached to a
-  droplet.  (Bug?)
 - Two different volumes are allowed to have the same name as long as they are
   in different regions.
 - Retrieving volumes by just name or region (i.e., `GET /v2/volumes?name=NAME`
   or `GET /v2/volumes?region=REGION`) is allowed, though not explicitly
   documented.
-    - This does not apply to deleting volumes, as that requires both a name and
-      region (or just the ID).
+- Specifying the region is unnecessary when attaching or detaching a volume by
+  name.  (Specifying just the region without the volume name is not allowed,
+  though.)
+- Omitting either the volume name or region when deleting or resizing volumes
+  by name is not allowed.
+- There are no actions for creating or destroying volumes.
+- Only attach & detach actions seem to be listed under
+  `/v2/volumes/$ID/actions`, not resize actions.
+- Actions on volumes have `"resource_type": "backend"` and `"resource_id":
+  null`.
+- Volume resize actions have null `region` and `region_slug` fields.
+- Passing a `"region"` field to a volume action when the volume ID is already
+  specified in the URL is unnecessary (though, if a region is supplied, it must
+  be correct).
+- Actions to attach & detach volumes are only associated with the volumes, not
+  the droplets.
+- Attaching a volume to a droplet as part of creating the droplet does not seem
+  to be recorded as an action.
+- Although not documented, it is possible to resize a volume by name.
 
 Observed Error Responses
 ------------------------
@@ -217,15 +236,22 @@ Resizing a droplet to a smaller size | 422 | `"unprocessable_entity"` | `"Size c
 Creating a tag with an invalid name | 422 | `"unprocessable_entity"` | `"Name only allows alphanumerice characters, dashes, underscores, and colons"`
 Creating a volume with a name that already exists in the given region | 409 | `"already_exists"` | `"already exists"`
 Attempting any volume-related operation (even `GET /v2/volumes?region=REGION`) on a region that doesn't support volumes | 422 | `"unprocessable_entity"` | `"Storage is not supported for this region"`
+Attempting to resize a volume to a lesser or equal size | 422 | `"unprocessable_entity"` | `"can only increase size"`
 
 <!--
 Other errors to get the messages for:
  * Creating a droplet when you've reached your limit (message: "You have reached your droplet limit.")
+ * Creating enough droplets at once to exceed your limit?
  * Creating a droplet (or doing anything?) when you haven't paid your bills (I saw that once)
  * Restoring a droplet to an image that isn't one of its backups
  * Unassigning an already-unassigned floating IP
  * Registering a domain name that is already in DO's system
  * Assigning a floating IP to a droplet that already has one?
+ * Attaching a volume to a droplet in a different region
+ * Attaching a volume to more than one droplet
+ * Attaching more than five volumes to a single droplet
+ * Attaching a volume to a droplet it's already attached to
+ * Detaching a volume from a droplet it's not attached to
 -->
 
 <!-- vim:set nowrap: -->
